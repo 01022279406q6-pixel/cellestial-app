@@ -429,6 +429,11 @@ form.rv-form{border:1px solid var(--graphite-2);background:var(--graphite);paddi
 .rv-state{font-size:13px;color:var(--titanium)}
 @media (max-width:860px){.rv-top{grid-template-columns:1fr}.rv-sum{position:static}}
 
+/* 예시 후기 표기 */
+.rv-ex{border-left:2px dashed var(--slate)}
+.exb{font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;color:var(--titanium);border:1px dashed var(--slate);padding:1px 6px}
+.rv-exnote{font-size:12px;color:var(--titanium);border-left:2px solid var(--accent);padding-left:10px}
+
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
 aside.cart{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--graphite);border-left:1px solid var(--graphite-2);z-index:21;display:flex;flex-direction:column;
@@ -767,6 +772,7 @@ aside.cart{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);backgroun
           <div class="tagstat" id="rvFilter" role="group" aria-label="포인트로 걸러 보기"></div>
           <label class="rv-state" for="rvSort">정렬 <select id="rvSort"><option value="new">최신순</option><option value="high">별점 높은 순</option><option value="low">별점 낮은 순</option></select></label>
         </div>
+        <p class="rv-exnote" id="rvExNote" hidden>아래는 후기 화면 구성을 보여 주는 <b>예시</b>입니다. 실제 고객 후기가 아니며, 첫 실제 후기가 등록되면 자동으로 사라집니다.</p>
         <div id="rvList">
           <div class="rv-empty" id="rvEmpty">
             <h3>첫 후기를 기다리고 있습니다</h3>
@@ -1073,23 +1079,33 @@ aside.cart{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);backgroun
     const lock=(on,msg)=>{[...form.elements].forEach(el=>el.disabled=on);auth.textContent=msg||''};
     $('#rvBody').addEventListener('input',e=>$('#rvLen').textContent=e.target.value.length+' / 600');
 
+    /* 예시 후기: 실제 후기가 0개일 때만 표시. 모든 카드와 요약에 '예시' 표기 */
+    const EXAMPLES=[
+      {id:'ex1',example:true,rating:5,nickname:'아침1분컷',period:'2~4주',createdAt:'2026-11-03T08:10:00Z',tags:['턱선 정리','손에 안 묻음'],body:'출근 전에 턱선 따라 세 번 굴리고 끝냅니다. 손에 아무것도 안 묻어서 바로 셔츠를 입어도 돼요.'},
+      {id:'ex2',example:true,rating:5,nickname:'운동후쿨링',period:'1~3개월',createdAt:'2026-10-28T20:30:00Z',tags:['쿨링감','휴대성'],body:'운동 끝나고 두피에 3-볼 롤러를 굴리면 열감이 금방 빠집니다. 락커에 넣어 다니기 좋은 크기예요.'},
+      {id:'ex3',example:true,rating:4,nickname:'데이터파',period:'2~4주',createdAt:'2026-10-21T12:00:00Z',tags:['디자인','리필 편함'],body:'흑칠 바디에 금색 문양이라 책상에 둬도 잘 어울립니다. 카트리지 교체는 간단한데, 리필 가격이 조금 더 낮았으면 좋겠어요.'},
+      {id:'ex4',example:true,rating:5,nickname:'예민피부',period:'1주 이내',createdAt:'2026-11-07T22:15:00Z',tags:['저자극','쿨링감'],body:'금속에 예민한 편이라 걱정했는데 아직 붉어짐은 없었습니다. 차가운 스틸 볼이 닿는 느낌이 좋아요.'},
+      {id:'ex5',example:true,rating:4,nickname:'바쁜직장인',period:'1~3개월',createdAt:'2026-10-15T07:40:00Z',tags:['턱선 정리','휴대성'],body:'Y자 헤드가 턱 양쪽을 한 번에 잡아줘서 편합니다. 처음 며칠은 힘 조절이 조금 어려웠어요.'}
+    ];
     function render(){
-      const n=all.length, sum=all.reduce((a,r)=>a+r.rating,0);
+      const ex=all.length===0, src=ex?EXAMPLES:all;
+      const n=src.length, sum=src.reduce((a,r)=>a+r.rating,0);
       $('#rvAvg').textContent=n?(sum/n).toFixed(1):'–';
       $('#rvAvgStars').innerHTML=n?stars(Math.round(sum/n)):'';
-      $('#rvCount').textContent=n?`후기 ${n}개`:'아직 등록된 후기가 없습니다';
-      $('#rvDist').innerHTML=[5,4,3,2,1].map(s=>{const c=all.filter(r=>r.rating===s).length;return `<div class="row"><span>${s}★</span><div class="bar"><i style="width:${n?c/n*100:0}%"></i></div><span>${c}</span></div>`}).join('');
-      const tc=TAGS.map(t=>[t,all.filter(r=>(r.tags||[]).includes(t)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+      $('#rvCount').textContent=ex?`예시 후기 ${n}개 기준 · 실제 후기가 등록되면 자동으로 바뀝니다`:`후기 ${n}개`;
+      $('#rvDist').innerHTML=[5,4,3,2,1].map(s=>{const c=src.filter(r=>r.rating===s).length;return `<div class="row"><span>${s}★</span><div class="bar"><i style="width:${n?c/n*100:0}%"></i></div><span>${c}</span></div>`}).join('');
+      const tc=TAGS.map(t=>[t,src.filter(r=>(r.tags||[]).includes(t)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
       $('#rvTagStat').innerHTML=tc.length?tc.map(([t,c])=>`<span class="chip">${esc(t)}<span class="mono">${c}</span></span>`).join(''):'<span class="rv-state">아직 없음</span>';
       $('#rvFilter').innerHTML=n?['전체',...tc.map(x=>x[0])].map(t=>`<button type="button" class="chip" data-f="${esc(t)}" aria-pressed="${(filter||'전체')===t}">${esc(t)}</button>`).join(''):'';
       const sort=$('#rvSort').value;
-      let list=all.filter(r=>!filter||(r.tags||[]).includes(filter));
+      let list=src.filter(r=>!filter||(r.tags||[]).includes(filter));
       list.sort(sort==='high'?(a,b)=>b.rating-a.rating||b.createdAt.localeCompare(a.createdAt):sort==='low'?(a,b)=>a.rating-b.rating||b.createdAt.localeCompare(a.createdAt):(a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
       $('#rvEmpty').hidden=n>0; $('#rvItems').hidden=n===0;
+      $('#rvExNote').hidden=!ex;
       $('#rvItems').innerHTML=list.map(r=>{const mine=r.id===myId;
-        return `<article class="rv"><div class="rv-h"><span class="stars" aria-label="${r.rating}점">${stars(r.rating)}</span><b>${esc(r.nickname||'익명')}</b>${mine?'<span class="mine">내 후기</span>':''}<span class="rv-meta">사용 ${esc(r.period)} · ${fmt(r.createdAt)}${r.updatedAt&&r.updatedAt!==r.createdAt?' (수정됨)':''}</span></div>
+        return `<article class="rv${r.example?' rv-ex':''}"${r.example?' aria-label="예시 후기, 실제 고객 후기 아님"':''}><div class="rv-h"><span class="stars" aria-label="${r.rating}점">${stars(r.rating)}</span><b>${esc(r.nickname||'익명')}</b>${r.example?'<span class="exb">예시 · 실제 후기 아님</span>':''}${mine?'<span class="mine">내 후기</span>':''}<span class="rv-meta">사용 ${esc(r.period)} · ${fmt(r.createdAt)}${r.updatedAt&&r.updatedAt!==r.createdAt?' (수정됨)':''}</span></div>
           <p>${esc(r.body)}</p>${(r.tags||[]).length?`<div class="tagstat">${r.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}
-          ${mine||owner?`<div class="rv-act">${mine?'<button type="button" data-edit="1">수정</button>':''}<button type="button" data-del="${esc(r.id)}">${mine?'삭제':'삭제 (관리자)'}</button></div>`:''}</article>`}).join('')||'<div class="rv"><p class="muted">이 포인트를 언급한 후기가 아직 없습니다.</p></div>';
+          ${!r.example&&(mine||owner)?`<div class="rv-act">${mine?'<button type="button" data-edit="1">수정</button>':''}<button type="button" data-del="${esc(r.id)}">${mine?'삭제':'삭제 (관리자)'}</button></div>`:''}</article>`}).join('')||'<div class="rv"><p class="muted">이 포인트를 언급한 후기가 아직 없습니다.</p></div>';
       const m=all.find(r=>r.id===myId);
       $('#rvFormTitle').textContent=m?'내 후기 수정':'후기 작성';
       $('#rvSubmit').textContent=m?'수정 저장':'후기 등록';
