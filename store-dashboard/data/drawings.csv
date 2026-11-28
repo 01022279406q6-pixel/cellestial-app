@@ -1,0 +1,13 @@
+sheet,title,kind,part,summary,image
+A-01,평면도,도면,Part 2 · 공간 설계,"통로 기준(주 1,800 · 출입 1,000 · 카운터 앞 1,500)과 집기 F-01~F-11 배치",assets/drawings/A-01.jpg
+A-02,전개도 A — 전면 내측,도면,Part 2 · 공간 설계,"쇼윈도 플린스 뒷면, 출입문, 유도등 위치",assets/drawings/A-02.jpg
+A-03,전개도 B — 우측 벽,도면,Part 2 · 공간 설계,래티스 스토리 월과 쿨링 랩 미러 3석,assets/drawings/A-03.jpg
+A-04,전개도 C — 후면 파티션,도면,Part 2 · 공간 설계,"S-10 워드마크, 직원문, 카운터 단부",assets/drawings/A-04.jpg
+A-05,전개도 D — 좌측 벽,도면,Part 2 · 공간 설계,"프로덕트 월 골든존 H850~1,500, 카운터 백 선반",assets/drawings/A-05.jpg
+A-06,천장도 · 조명 계획,도면,Part 3 · 스펙,L-01~L-09 기구 위치와 조도 기준,assets/drawings/A-06.jpg
+A-07,조닝 & 고객 동선,도면,Part 1 · 전략,존 7개 면적과 반시계 순환 동선 6단계,assets/drawings/A-07.jpg
+V-01,정면 이미지 (파사드),이미지,Part 2 · 공간 설계,"사인 밴드, 3단 플린스, 시안 시임 토템",assets/drawings/V-01.jpg
+V-02,측면 이미지 (종단면),이미지,Part 2 · 공간 설계,깊이 11m 다섯 구간과 조명 연출,assets/drawings/V-02.jpg
+V-03,무드보드,이미지,Part 1 · 전략,"컬러 70/25/5, 소재 샘플, 서체",assets/drawings/V-03.jpg
+V-04,사인물 디자인 시안,이미지,Part 3 · 스펙,"메인 사인, 존 사인, 가격표, 데이터 패널",assets/drawings/V-04.jpg
+V-05,플래노그램,이미지,Part 4 · 실행,프로덕트 월 5베이 SKU 배치,assets/drawings/V-05.jpg

@@ -1,0 +1,12 @@
+id,part,material,finish,hex,color_name,spec,note
+M-01,바닥 (매장),포세린 타일 600×1200,무광 · 미끄럼 저항 R10 · 내마모 PEI 4,#4A4F55,Architectural Slate Gray,600×1200×10T,"줄눈 2mm 동색, 오염·청소성 우수"
+M-02,벽 (일반),미네랄 텍스처 도장 / 석고보드 2겹 하지,무광 미장 질감,#C9CCD0,Slate Mist (Slate 명도↑),—,"불연 하지(석고보드), 오염 방지 탑코트"
+M-03,천장,석고보드 2겹 평천장 + 무광 도장,무광 흑색 (명암 대비),#111214,Obsidian Matte Black,"마감고 2,800","불연, 리니어 슬롯 2열 매입"
+M-04,모놀리스·상판,소결석(세라믹 슬래브),무광 · 날카로운 직각 엣지(손 닿는 면 R3),#111214,Obsidian Matte Black,12T,"내열·내오염, 화장품 얼룩 저항"
+M-05,금속 트림·프레임,SUS304 헤어라인,티타늄 톤 헤어라인,#A9ADB2,Pure Titanium Silver,1.2T 절곡,제품 SUS316L 언어 반영
+M-06,래티스 패널·선반,알루미늄 CNC 격자 패널 + 아노다이징,다크 그래파이트 무광,#2A2C30,Graphite (Obsidian 명도↑),격자 40×40mm,"불연, 마이크로 래티스 모티프"
+M-07,거울,저철분 거울 + 김서림 방지,무색 고반사,#A9ADB2,Pure Titanium Silver,5T,디스플레이 일체형 하프미러 하단부
+M-08,시안 라이트 확산면,PMMA 확산 아크릴,시안 발광 (포인트 5%),#1ED2EC,Bio-Luminary Cyan,3T,LED 매입 시임·니치 라인
+M-09,파사드,저철분 강화유리 12T + 알루미늄 프레임,블랙 아노다이징 프레임,#111214,Obsidian Matte Black,슬림 프레임 50mm,"출입문 유효폭 1,000"
+M-10,사인 밴드,알루미늄 복합판 + SUS 채널 레터,무광 흑색 바탕 / 실버 문자,#111214,Obsidian Matte Black,H 600,할로(후광) LED
+M-11,후방 바닥·벽,에폭시 코팅 / 일반 수성 도장,무광,#4A4F55,Architectural Slate Gray,—,내구·청소 우선
