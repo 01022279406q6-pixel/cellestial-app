@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>CELLESTIAL 마케팅 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap">
+<style>
+:root{
+  --font-anthropic-sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-anthropic-serif:"Noto Serif KR","AppleMyungjo","Batang",Georgia,serif;
+  --color-bg:#fbfaf8;--color-panel:#ffffff;--color-fg:#1c1b19;--color-fg-muted:#6c6863;--color-border-line:#e4e1dc;
+  --color-ok:#2f8a4e;--color-warn:#b7791f;--color-bad:#c2412d;--accent:#9a7333;
+  --cds-font-size-caption:12.5px;--cds-font-size-body:15px;--cds-font-size-heading:17px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-gap-xl:28px;
+  --cds-pad-sm:8px;--cds-pad-md:14px;--cds-pad-lg:20px;--cds-radius:10px;
+  --cds-chart-muted:#d6d1c8;--cds-chart-grid:#eeebe6;--cds-chart-axis:#c9c4bb;--cds-text-secondary:#6c6863;
+  --cds-surface-popover:#ffffff;--cds-border:#e4e1dc;--cds-shadow-popover:0 6px 24px rgba(0,0,0,.12);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --color-bg:#121211;--color-panel:#1b1a19;--color-fg:#efece7;--color-fg-muted:#a39e96;--color-border-line:#2e2c29;
+  --color-ok:#5cc282;--color-warn:#e0a63f;--color-bad:#ef7462;--accent:#d2a659;
+  --cds-chart-muted:#3f3c37;--cds-chart-grid:#2a2825;--cds-chart-axis:#4a4741;--cds-text-secondary:#a39e96;
+  --cds-surface-popover:#242321;--cds-border:#3a3834;--cds-shadow-popover:0 6px 24px rgba(0,0,0,.5);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
+body{font:15px/1.55 var(--font-anthropic-sans);padding:clamp(20px,4vw,44px) max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
+#dash-root{max-width:1240px;margin:0 auto}
+.dash-select{appearance:none;font:inherit;font-size:14px;color:var(--color-fg);background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:8px;padding:8px 32px 8px 12px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat;min-width:180px}
+.cd-foot{margin-top:28px;font-size:12px;color:var(--color-fg-muted)}
+
+.cd{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.cd-head{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md) var(--cds-gap-xl);align-items:flex-end;justify-content:space-between}
+.cd-head > div{display:flex;flex-direction:column;gap:var(--cds-gap-sm);max-width:720px;min-width:0}
+.cd-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0;letter-spacing:-.01em}
+.cd-lede{font-size:var(--cds-font-size-heading);line-height:1.5;margin:0}
+.cd-lede b{font-weight:var(--cds-font-weight-medium)}
+.cd-sample{margin:0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);border-left:3px solid var(--color-warn);padding-left:10px}
+.cd-ctrl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md)}
+.cd-ctrl label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md)}
+.cd-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.cd-tile.ns{border-color:var(--color-fg)}
+.cd-k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cd-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,3.4vw,40px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd-d{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;color:var(--color-fg-muted)}
+.cd-d .up{color:var(--color-ok)}.cd-d .down{color:var(--color-bad)}
+.cd-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--cds-gap-md)}
+.cd-row.even{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media (max-width:820px){.cd-row,.cd-row.even{grid-template-columns:minmax(0,1fr)}}
+.cd h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;line-height:1.35}
+.cd-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.cd-chart{position:relative;min-height:260px}
+.cd-chart svg{display:block;width:100%;overflow:visible}
+.cd-chart text{font-size:12px;fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
+.cd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;z-index:2}
+.cd-tip span{color:var(--cds-text-secondary)}
+.cd-fun{display:flex;flex-direction:column;gap:12px;min-height:250px}
+.cd-fun .st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:13px}
+.cd-fun .bar{grid-column:1/-1;height:10px;background:var(--cds-chart-grid);border-radius:2px;overflow:hidden}
+.cd-fun .bar i{display:block;height:100%}
+.cd-fun .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd-fun .r{grid-column:1/-1;font-size:12px;color:var(--color-fg-muted)}
+.cd-scroll{overflow-x:auto}
+.cd table{border-collapse:collapse;width:100%;font-size:13px}
+.cd th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.cd th:first-child,.cd td:first-child{text-align:left}
+.cd td{padding:8px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd tr.sel td{background:color-mix(in srgb,var(--color-fg) 5%,transparent)}
+.cd-pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px}
+.cd-pill.ok{background:color-mix(in srgb,var(--color-ok) 16%,transparent);color:var(--color-ok)}
+.cd-pill.warn{background:color-mix(in srgb,var(--color-warn) 18%,transparent);color:var(--color-warn)}
+.cd-pill.bad{background:color-mix(in srgb,var(--color-bad) 16%,transparent);color:var(--color-bad)}
+.cd-pill.na{color:var(--color-fg-muted)}
+.cd-pay{display:flex;flex-direction:column;gap:12px;min-height:180px}
+.cd-pay .pm{display:grid;grid-template-columns:88px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:13px}
+.cd-pay .pm .bar{height:14px;background:var(--cds-chart-grid);border-radius:2px;overflow:hidden}
+.cd-pay .pm .bar i{display:block;height:100%}
+.cd-pay .pm .n{text-align:right;font-variant-numeric:tabular-nums}
+.cd-o2o{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cds-gap-md);border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-md)}
+.cd-o2o div{display:flex;flex-direction:column;gap:2px}
+.cd-o2o b{font-family:var(--font-anthropic-serif);font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
+.cd details{font-size:13px;color:var(--color-fg-muted)}
+.cd details summary{cursor:pointer;color:var(--color-fg)}
+.cd details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+</style>
+<script src="d3.min.js"></script>
+<script>
+/* claude.ai 대시보드 런타임(dash)을 대신하는 최소 구현: 데이터 로드, 계산(calc), 필터, 다시 그리기 */
+(function(){
+  var RAW={"weekly":{"cols":["week","channel","visitors","mobile_visitors","bounced","product_view","video_play","video_50","video_unmute","quiz_start","quiz_complete","rec_add","add_to_cart","checkout_start","pay_select","order_value","sub_orders","high_intent","store_view","booking_submit","booking_show","review_submit","ad_spend"],"rows":[["2026-10-05","instagram",1325,973,679,843,660,283,65,222,146,32,84,40,26,1361519,7,47,280,6,4,2,866154],["2026-10-05","naver",984,750,523,631,479,200,36,182,115,36,80,35,19,1068714,4,39,202,3,1,2,671278],["2026-10-05","youtube",633,475,317,416,320,141,26,115,70,19,27,13,9,541742,4,23,152,4,3,1,531686],["2026-10-05","kakao",404,276,187,256,203,77,20,76,41,6,25,14,10,571744,1,17,86,4,2,2,250812],["2026-10-05","direct",441,313,228,262,195,76,18,87,58,16,20,9,7,399166,1,15,98,5,4,1,0],["2026-10-12","instagram",1667,1226,819,1042,833,359,73,316,197,42,108,61,36,1918685,10,61,347,7,4,6,848633],["2026-10-12","naver",965,707,495,589,471,207,49,165,103,25,74,39,24,1301939,8,41,203,8,5,3,715250],["2026-10-12","youtube",717,517,378,461,352,131,36,154,91,15,40,24,17,900362,6,25,134,2,2,2,475427],["2026-10-12","kakao",388,296,184,257,188,82,19,58,34,7,22,8,6,338897,2,10,73,3,2,2,234678],["2026-10-12","direct",426,312,215,275,202,92,17,73,34,9,27,11,7,364985,3,14,91,4,3,0,0],["2026-10-19","instagram",1647,1230,878,1002,781,317,81,309,203,50,88,48,32,1914981,9,62,335,19,15,1,887377],["2026-10-19","naver",1034,749,529,630,492,207,49,184,117,30,65,33,23,1283161,5,39,196,10,8,1,668251],["2026-10-19","youtube",787,578,420,484,392,162,37,150,94,17,40,16,9,502583,3,19,142,1,1,1,461114],["2026-10-19","kakao",429,313,224,266,206,96,20,73,43,11,19,13,10,566576,2,18,104,5,4,1,265155],["2026-10-19","direct",502,361,243,320,252,102,27,77,48,14,36,18,9,502094,0,19,111,1,1,2,0],["2026-10-26","instagram",1940,1434,983,1196,932,389,74,348,210,51,102,54,30,1563633,9,60,383,13,9,5,930655],["2026-10-26","naver",1179,894,574,715,569,231,63,220,138,45,87,47,22,1295875,5,49,242,12,9,0,757908],["2026-10-26","youtube",845,618,450,521,404,166,56,149,84,20,32,20,9,523200,1,22,188,7,5,1,515912],["2026-10-26","kakao",480,365,240,300,234,100,26,79,52,12,29,17,9,538782,1,16,92,5,3,0,255767],["2026-10-26","direct",590,450,315,364,288,128,34,89,53,28,43,22,14,797707,1,29,120,9,7,1,0],["2026-11-02","instagram",2265,1683,1151,1423,1102,474,106,405,265,80,144,79,53,3002971,12,99,503,18,14,4,910242],["2026-11-02","naver",1277,933,638,766,605,257,55,228,147,33,89,48,34,1806489,6,56,287,12,8,2,707702],["2026-11-02","youtube",1075,775,559,658,517,207,55,186,123,19,51,18,13,688175,1,24,206,7,5,2,460316],["2026-11-02","kakao",459,350,246,280,214,87,25,83,51,11,35,20,11,669904,3,17,109,7,4,0,265165],["2026-11-02","direct",579,430,293,360,281,118,36,101,68,18,46,30,17,1001167,1,33,125,5,3,5,0],["2026-11-09","instagram",2432,1792,1255,1516,1177,515,104,457,274,60,136,78,55,3192423,12,91,512,13,7,3,912314],["2026-11-09","naver",1375,999,694,855,676,296,72,240,154,40,107,55,37,1938731,12,60,274,10,8,2,724299],["2026-11-09","youtube",1295,949,643,827,641,250,57,269,166,31,80,49,31,1774083,7,51,288,10,8,3,460739],["2026-11-09","kakao",512,393,260,333,274,110,27,99,59,7,32,20,12,670669,1,19,125,7,6,2,238269],["2026-11-09","direct",689,528,366,437,338,146,29,122,70,17,73,39,31,1735503,5,41,171,9,6,3,0],["2026-11-16","instagram",2576,1914,1283,1637,1265,530,133,492,318,93,165,80,45,2600902,9,100,532,17,13,7,919724],["2026-11-16","naver",1415,1063,737,889,669,281,73,244,157,41,136,77,46,2483717,9,74,336,13,9,4,662089],["2026-11-16","youtube",1446,1064,713,914,714,285,60,280,182,33,70,35,18,1076665,5,37,305,6,3,1,472988],["2026-11-16","kakao",545,408,277,334,266,105,27,88,57,16,42,28,20,1159524,5,29,113,2,0,2,240446],["2026-11-16","direct",708,544,375,435,346,153,36,113,77,19,68,37,28,1658460,6,42,172,9,6,3,0],["2026-11-23","instagram",3091,2261,1602,1921,1499,641,164,542,324,71,203,103,67,4048403,10,110,668,23,18,3,926767],["2026-11-23","naver",1553,1161,786,980,760,331,76,275,167,53,142,71,45,2549031,8,77,322,19,15,2,699647],["2026-11-23","youtube",1677,1263,861,1072,845,356,91,327,193,42,101,56,36,1926027,7,58,362,10,7,4,484028],["2026-11-23","kakao",610,467,304,359,275,112,27,103,62,18,41,21,14,804528,2,25,136,6,1,1,237915],["2026-11-23","direct",758,561,405,476,378,176,41,123,78,30,77,36,23,1249549,5,40,150,5,4,1,0]]},"paymix":{"cols":["week","channel","method","count"],"rows":[["2026-10-05","instagram","card",12],["2026-10-05","instagram","kakaopay",6],["2026-10-05","instagram","naverpay",8],["2026-10-05","instagram","transfer",0],["2026-10-05","naver","card",7],["2026-10-05","naver","kakaopay",6],["2026-10-05","naver","naverpay",5],["2026-10-05","naver","transfer",1],["2026-10-05","youtube","card",4],["2026-10-05","youtube","kakaopay",4],["2026-10-05","youtube","naverpay",1],["2026-10-05","youtube","transfer",0],["2026-10-05","kakao","card",4],["2026-10-05","kakao","kakaopay",1],["2026-10-05","kakao","naverpay",2],["2026-10-05","kakao","transfer",3],["2026-10-05","direct","card",1],["2026-10-05","direct","kakaopay",1],["2026-10-05","direct","naverpay",3],["2026-10-05","direct","transfer",2],["2026-10-12","instagram","card",18],["2026-10-12","instagram","kakaopay",8],["2026-10-12","instagram","naverpay",6],["2026-10-12","instagram","transfer",4],["2026-10-12","naver","card",7],["2026-10-12","naver","kakaopay",4],["2026-10-12","naver","naverpay",4],["2026-10-12","naver","transfer",9],["2026-10-12","youtube","card",7],["2026-10-12","youtube","kakaopay",4],["2026-10-12","youtube","naverpay",3],["2026-10-12","youtube","transfer",3],["2026-10-12","kakao","card",4],["2026-10-12","kakao","kakaopay",0],["2026-10-12","kakao","naverpay",2],["2026-10-12","kakao","transfer",0],["2026-10-12","direct","card",2],["2026-10-12","direct","kakaopay",1],["2026-10-12","direct","naverpay",0],["2026-10-12","direct","transfer",4],["2026-10-19","instagram","card",10],["2026-10-19","instagram","kakaopay",5],["2026-10-19","instagram","naverpay",9],["2026-10-19","instagram","transfer",8],["2026-10-19","naver","card",9],["2026-10-19","naver","kakaopay",2],["2026-10-19","naver","naverpay",5],["2026-10-19","naver","transfer",7],["2026-10-19","youtube","card",3],["2026-10-19","youtube","kakaopay",1],["2026-10-19","youtube","naverpay",1],["2026-10-19","youtube","transfer",4],["2026-10-19","kakao","card",2],["2026-10-19","kakao","kakaopay",2],["2026-10-19","kakao","naverpay",3],["2026-10-19","kakao","transfer",3],["2026-10-19","direct","card",7],["2026-10-19","direct","kakaopay",2],["2026-10-19","direct","naverpay",0],["2026-10-19","direct","transfer",0],["2026-10-26","instagram","card",13],["2026-10-26","instagram","kakaopay",8],["2026-10-26","instagram","naverpay",6],["2026-10-26","instagram","transfer",3],["2026-10-26","naver","card",7],["2026-10-26","naver","kakaopay",6],["2026-10-26","naver","naverpay",2],["2026-10-26","naver","transfer",7],["2026-10-26","youtube","card",8],["2026-10-26","youtube","kakaopay",1],["2026-10-26","youtube","naverpay",0],["2026-10-26","youtube","transfer",0],["2026-10-26","kakao","card",2],["2026-10-26","kakao","kakaopay",1],["2026-10-26","kakao","naverpay",1],["2026-10-26","kakao","transfer",5],["2026-10-26","direct","card",7],["2026-10-26","direct","kakaopay",3],["2026-10-26","direct","naverpay",3],["2026-10-26","direct","transfer",1],["2026-11-02","instagram","card",19],["2026-11-02","instagram","kakaopay",12],["2026-11-02","instagram","naverpay",8],["2026-11-02","instagram","transfer",14],["2026-11-02","naver","card",17],["2026-11-02","naver","kakaopay",8],["2026-11-02","naver","naverpay",9],["2026-11-02","naver","transfer",0],["2026-11-02","youtube","card",8],["2026-11-02","youtube","kakaopay",2],["2026-11-02","youtube","naverpay",2],["2026-11-02","youtube","transfer",1],["2026-11-02","kakao","card",6],["2026-11-02","kakao","kakaopay",2],["2026-11-02","kakao","naverpay",2],["2026-11-02","kakao","transfer",1],["2026-11-02","direct","card",9],["2026-11-02","direct","kakaopay",6],["2026-11-02","direct","naverpay",2],["2026-11-02","direct","transfer",0],["2026-11-09","instagram","card",19],["2026-11-09","instagram","kakaopay",15],["2026-11-09","instagram","naverpay",13],["2026-11-09","instagram","transfer",8],["2026-11-09","naver","card",14],["2026-11-09","naver","kakaopay",9],["2026-11-09","naver","naverpay",3],["2026-11-09","naver","transfer",11],["2026-11-09","youtube","card",11],["2026-11-09","youtube","kakaopay",13],["2026-11-09","youtube","naverpay",7],["2026-11-09","youtube","transfer",0],["2026-11-09","kakao","card",2],["2026-11-09","kakao","kakaopay",1],["2026-11-09","kakao","naverpay",1],["2026-11-09","kakao","transfer",8],["2026-11-09","direct","card",14],["2026-11-09","direct","kakaopay",9],["2026-11-09","direct","naverpay",8],["2026-11-09","direct","transfer",0],["2026-11-16","instagram","card",19],["2026-11-16","instagram","kakaopay",14],["2026-11-16","instagram","naverpay",10],["2026-11-16","instagram","transfer",2],["2026-11-16","naver","card",15],["2026-11-16","naver","kakaopay",13],["2026-11-16","naver","naverpay",8],["2026-11-16","naver","transfer",10],["2026-11-16","youtube","card",3],["2026-11-16","youtube","kakaopay",5],["2026-11-16","youtube","naverpay",4],["2026-11-16","youtube","transfer",6],["2026-11-16","kakao","card",8],["2026-11-16","kakao","kakaopay",3],["2026-11-16","kakao","naverpay",3],["2026-11-16","kakao","transfer",6],["2026-11-16","direct","card",18],["2026-11-16","direct","kakaopay",7],["2026-11-16","direct","naverpay",3],["2026-11-16","direct","transfer",0],["2026-11-23","instagram","card",28],["2026-11-23","instagram","kakaopay",23],["2026-11-23","instagram","naverpay",7],["2026-11-23","instagram","transfer",9],["2026-11-23","naver","card",21],["2026-11-23","naver","kakaopay",10],["2026-11-23","naver","naverpay",6],["2026-11-23","naver","transfer",8],["2026-11-23","youtube","card",13],["2026-11-23","youtube","kakaopay",12],["2026-11-23","youtube","naverpay",8],["2026-11-23","youtube","transfer",3],["2026-11-23","kakao","card",4],["2026-11-23","kakao","kakaopay",4],["2026-11-23","kakao","naverpay",4],["2026-11-23","kakao","transfer",2],["2026-11-23","direct","card",9],["2026-11-23","direct","kakaopay",5],["2026-11-23","direct","naverpay",4],["2026-11-23","direct","transfer",5]]}};
+  var src={};Object.keys(RAW).forEach(function(k){var t=RAW[k];src[k]=t.rows.map(function(r){var o={};t.cols.forEach(function(c,i){o[c]=r[i]});return o})});
+  var calcs={},cache={},draws=[],ons=[],P={channel:'',win:4};
+  try{var q=new URLSearchParams(location.hash.slice(1));if(q.has('channel'))P.channel=q.get('channel');if(q.has('win'))P.win=Number(q.get('win'))||4}catch(e){}
+  var dash={
+    colors:['var(--accent)','var(--color-fg-muted)'],
+    calc:function(id,o){calcs[id]=o},
+    params:function(){return Object.assign({},P)},
+    setParams:function(o){Object.assign(P,o);try{history.replaceState(null,'','#channel='+encodeURIComponent(P.channel||'')+'&win='+P.win)}catch(e){}render()},
+    resetParams:function(){P={channel:'',win:4};render()},
+    onData:function(f){ons.push(f)},
+    draw:function(n,f){draws.push([n,f])},
+    data:function(id){
+      if(src[id])return{status:'ok',data:src[id]};
+      if(calcs[id]){if(!(id in cache)){try{cache[id]=calcs[id].fn.apply(null,calcs[id].inputs.map(function(i){return dash.data(i).data}))}catch(e){console.error(e);cache[id]=null}}
+        return cache[id]==null?{status:'error',data:null}:{status:'ok',data:cache[id]}}
+      return{status:'missing',data:[]};
+    }
+  };
+  window.dash=dash;
+  function render(){cache={};ons.forEach(function(f){try{f()}catch(e){console.error(e)}});
+    draws.forEach(function(d){document.querySelectorAll('[data-draw="'+d[0]+'"]').forEach(function(el){try{d[1](el)}catch(e){console.error(e)}})})}
+  var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(render,120)});
+  document.addEventListener('DOMContentLoaded',function(){render()});
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<div class="cd">
+  <div class="cd-head" id="top">
+    <div>
+      <h1 class="cd-title">CELLESTIAL 디지털 마케팅 대시보드</h1>
+      <p class="cd-lede">최근 <b data-draw="t_win">—</b>주 구매 의도 전환율은 <b data-draw="t_conv" data-source="kpi" data-where="metric=conv" data-field="value">—</b>로 목표 2.0%<span data-draw="t_vs">—</span>. 전환율이 가장 높은 채널은 <b data-draw="t_best" data-source="channels">—</b>입니다.</p>
+      <p class="cd-sample">샘플 데이터입니다. 실제 방문·주문 기록이 아니며, 사이트에 Vercel Web Analytics 이벤트 추적을 붙이면 실데이터로 교체합니다.</p>
+    </div>
+    <div class="cd-ctrl">
+      <label for="f-channel">채널
+        <select class="dash-select" id="f-channel" aria-label="채널">
+          <option value="">전체 채널</option>
+          <option value="instagram">인스타그램</option>
+          <option value="naver">네이버</option>
+          <option value="youtube">유튜브</option>
+          <option value="kakao">카카오</option>
+          <option value="direct">직접 유입</option>
+        </select>
+      </label>
+      <label for="f-win">기간
+        <select class="dash-select" id="f-win" aria-label="기간">
+          <option value="2">최근 2주 (이전 2주 대비)</option>
+          <option value="4">최근 4주 (이전 4주 대비)</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="cd-tiles" id="tiles">
+    <div class="cd-card cd-tile ns" id="tile-ns">
+      <span class="cd-k">North Star · 주간 고의도 방문자 (주 평균)</span>
+      <span class="cd-v" data-draw="v_hi" data-source="kpi" data-where="metric=high_intent" data-field="value">—</span>
+      <span class="cd-d" data-draw="d_hi" data-source="kpi" data-where="metric=high_intent" data-field="change">—</span>
+    </div>
+    <div class="cd-card cd-tile" id="tile-conv">
+      <span class="cd-k">구매 의도 전환율 · 목표 2.0%</span>
+      <span class="cd-v" data-draw="v_conv" data-source="kpi" data-where="metric=conv" data-field="value">—</span>
+      <span class="cd-d" data-draw="d_conv" data-source="kpi" data-where="metric=conv" data-field="change">—</span>
+    </div>
+    <div class="cd-card cd-tile" id="tile-cart">
+      <span class="cd-k">장바구니 담기율 · 목표 6.0%</span>
+      <span class="cd-v" data-draw="v_cart" data-source="kpi" data-where="metric=cart_rate" data-field="value">—</span>
+      <span class="cd-d" data-draw="d_cart" data-source="kpi" data-where="metric=cart_rate" data-field="change">—</span>
+    </div>
+    <div class="cd-card cd-tile" id="tile-aov">
+      <span class="cd-k">평균 주문 금액 · 목표 ₩55,000</span>
+      <span class="cd-v" data-draw="v_aov" data-source="kpi" data-where="metric=aov" data-field="value">—</span>
+      <span class="cd-d" data-draw="d_aov" data-source="kpi" data-where="metric=aov" data-field="change">—</span>
+    </div>
+  </div>
+
+  <div class="cd-row">
+    <section class="cd-card" id="trend">
+      <h2>주간 고의도 방문자 추이</h2>
+      <p class="cd-note">결제수단 선택, 쿨링 랩 예약, 진단 후 추천 구성 담기 중 하나 이상을 한 방문자. 짙은 막대가 선택한 기간입니다.</p>
+      <div class="cd-chart" data-draw="trend" data-source="weekly_total"></div>
+    </section>
+    <section class="cd-card" id="funnel">
+      <h2>구매 퍼널</h2>
+      <p class="cd-note">선택한 기간의 방문부터 결제수단 선택까지. 비율은 바로 앞 단계 대비입니다.</p>
+      <div class="cd-fun" data-draw="funnel" data-source="funnel"></div>
+    </section>
+  </div>
+
+  <section class="cd-card" id="channels-sec">
+    <h2>채널별 성과</h2>
+    <p class="cd-note">선택한 기간 기준. 행을 누르면 그 채널로 전체 화면을 거릅니다. 직접 유입은 광고비가 없어 비용 지표가 없습니다.</p>
+    <div class="cd-scroll">
+      <table data-source="channels" data-row-key="channel">
+        <thead><tr><th data-field="label">채널</th><th data-field="visitors">방문자</th><th data-field="conv">의도 전환율</th><th data-field="high_intent">고의도 방문자</th><th data-field="spend">광고비</th><th data-field="cpv">방문당 비용</th><th data-field="cpi">고의도 1명당 비용</th></tr></thead>
+        <tbody data-draw="chtable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="cd-row even">
+    <section class="cd-card" id="scorecard">
+      <h2>지표 점검표</h2>
+      <p class="cd-note">목표는 초기 가설값입니다. 4~6주 실측 후 조정하세요. 녹색은 목표 달성, 노랑은 목표의 85% 이상, 빨강은 그 아래입니다.</p>
+      <div class="cd-scroll">
+        <table data-source="kpi" data-row-key="metric">
+          <thead><tr><th data-field="label">지표</th><th data-field="value">현재</th><th data-field="target">목표</th><th data-field="change">이전 대비</th><th>상태</th></tr></thead>
+          <tbody data-draw="score"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="cd-card" id="pay-sec">
+      <h2>결제수단 비중</h2>
+      <p class="cd-note">PG사 연동 우선순위를 정하는 근거입니다.</p>
+      <div class="cd-pay" data-draw="pay" data-source="pay"></div>
+      <h2>매장 연계 (O2O)</h2>
+      <div class="cd-o2o">
+        <div><span class="cd-k">예약 신청률</span><b data-draw="o_book" data-source="kpi" data-where="metric=booking_rate" data-field="value">—</b></div>
+        <div><span class="cd-k">예약 방문율</span><b data-draw="o_show" data-source="kpi" data-where="metric=show_rate" data-field="value">—</b></div>
+        <div><span class="cd-k">예약 건수</span><b data-draw="o_cnt" data-source="kpi" data-where="metric=bookings" data-field="value">—</b></div>
+      </div>
+    </section>
+  </div>
+
+  <details id="not-yet">
+    <summary>아직 측정할 수 없는 지표 4개</summary>
+    <ul>
+      <li>리필 재구매율, 구독 유지율: 실제 결제와 회원 식별이 연결된 뒤 측정합니다.</li>
+      <li>재방문율: 방문자 식별 쿠키(Analytics) 설정 후 측정합니다.</li>
+      <li>매장 방문 후 구매 전환율: 매장 POS 데이터 연동이 필요합니다.</li>
+      <li>실제 ROAS·고객획득비용: PG사 연동으로 실제 매출이 생긴 뒤 측정합니다. 지금은 고의도 방문자 1명당 비용으로 대신합니다.</li>
+    </ul>
+  </details>
+  <details id="defs">
+    <summary>지표 정의</summary>
+    <ul>
+      <li>구매 의도 전환율 = 결제수단 선택 방문자 ÷ 전체 방문자</li>
+      <li>장바구니 담기율 = 장바구니 담기 ÷ 방문자, 결제 시작률 = 결제하기 클릭 ÷ 장바구니 담기</li>
+      <li>평균 주문 금액 = 주문 금액 합계 ÷ 결제수단 선택 수</li>
+      <li>영상 50% 시청률 = 50% 이상 시청 ÷ 자동재생 시작, 소리 켜기율 = 소리 켬 ÷ 자동재생 시작</li>
+      <li>진단 완료율 = 4문항 완료 ÷ 진단 시작, 추천 구성 수락률 = 추천 구성 담기 ÷ 진단 완료</li>
+      <li>예약 신청률 = 예약 신청 ÷ 매장 안내 탭 방문, 예약 방문율 = 실제 방문 ÷ 예약</li>
+      <li>후기 작성률 = 후기 작성 ÷ 결제수단 선택. 평균 별점은 예시 후기를 빼고 계산합니다.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+dash.calc('kpi', {
+  title: '핵심 지표 (선택 기간 vs 이전 기간)',
+  description: '채널·기간 필터를 적용해 주간 샘플 데이터에서 지표를 계산합니다.',
+  inputs: ['weekly'],
+  fn: (weekly) => {
+    const p = dash.params(); const ch = p.channel || ''; const win = Number(p.win) || 4;
+    const rows = weekly.filter((r) => !ch || r.channel === ch);
+    const weeks = [...new Set(rows.map((r) => r.week))].sort();
+    const cur = weeks.slice(-win), prev = weeks.slice(-2 * win, -win);
+    const S = (ws, k) => rows.filter((r) => ws.includes(r.week)).reduce((a, r) => a + Number(r[k] || 0), 0);
+    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+    const defs = [
+      ['high_intent', '주간 고의도 방문자 (주 평균)', 'n', null, (w) => Math.round(S(w, 'high_intent') / w.length)],
+      ['visitors', '방문자', 'n', null, (w) => S(w, 'visitors')],
+      ['mobile', '모바일 비중', '%', 70, (w) => pct(S(w, 'mobile_visitors'), S(w, 'visitors'))],
+      ['bounce', '이탈률', '%', 55, (w) => pct(S(w, 'bounced'), S(w, 'visitors')), true],
+      ['video50', '제품 영상 50% 시청률', '%', 40, (w) => pct(S(w, 'video_50'), S(w, 'video_play'))],
+      ['unmute', '영상 소리 켜기율', '%', 8, (w) => pct(S(w, 'video_unmute'), S(w, 'video_play'))],
+      ['quiz', '피부 진단 완료율', '%', 60, (w) => pct(S(w, 'quiz_complete'), S(w, 'quiz_start'))],
+      ['rec', '추천 구성 수락률', '%', 25, (w) => pct(S(w, 'rec_add'), S(w, 'quiz_complete'))],
+      ['cart_rate', '장바구니 담기율', '%', 6, (w) => pct(S(w, 'add_to_cart'), S(w, 'visitors'))],
+      ['checkout', '결제 시작률', '%', 50, (w) => pct(S(w, 'checkout_start'), S(w, 'add_to_cart'))],
+      ['conv', '구매 의도 전환율', '%', 2, (w) => pct(S(w, 'pay_select'), S(w, 'visitors'))],
+      ['aov', '평균 주문 금액', '원', 55000, (w) => S(w, 'pay_select') ? Math.round(S(w, 'order_value') / S(w, 'pay_select')) : null],
+      ['sub', '정기배송 선택률', '%', 20, (w) => pct(S(w, 'sub_orders'), S(w, 'pay_select'))],
+      ['booking_rate', '쿨링 랩 예약 신청률', '%', null, (w) => pct(S(w, 'booking_submit'), S(w, 'store_view'))],
+      ['show_rate', '예약 방문율', '%', null, (w) => pct(S(w, 'booking_show'), S(w, 'booking_submit'))],
+      ['bookings', '예약 건수', 'n', null, (w) => S(w, 'booking_submit')],
+      ['review', '후기 작성률', '%', 5, (w) => pct(S(w, 'review_submit'), S(w, 'pay_select'))]
+    ];
+    return defs.map(([metric, label, unit, target, f, lower]) => {
+      const value = f(cur), before = prev.length ? f(prev) : null;
+      let change = null;
+      if (value != null && before != null) change = unit === '%' ? Math.round((value - before) * 10) / 10 : (before ? Math.round((value / before - 1) * 1000) / 10 : null);
+      return {metric, label, unit, target, value, prev: before, change, lowerIsBetter: !!lower};
+    });
+  }
+});
+
+dash.calc('weekly_total', {
+  title: '주별 합계 (채널 필터 적용)',
+  description: '주마다 방문자, 고의도 방문자, 의도 전환율을 합산합니다.',
+  inputs: ['weekly'],
+  fn: (weekly) => {
+    const ch = dash.params().channel || '';
+    const m = d3.rollups(weekly.filter((r) => !ch || r.channel === ch), (v) => ({
+      visitors: d3.sum(v, (r) => +r.visitors), high_intent: d3.sum(v, (r) => +r.high_intent), pay: d3.sum(v, (r) => +r.pay_select)
+    }), (r) => r.week);
+    return m.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([week, o]) => ({week, visitors: o.visitors, high_intent: o.high_intent, conv: Math.round(o.pay / o.visitors * 1000) / 10}));
+  }
+});
+
+dash.calc('funnel', {
+  title: '구매 퍼널 (선택 기간)',
+  description: '방문 → 제품 탭 → 장바구니 → 결제 시작 → 결제수단 선택 단계별 인원.',
+  inputs: ['weekly'],
+  fn: (weekly) => {
+    const p = dash.params(); const ch = p.channel || ''; const win = Number(p.win) || 4;
+    const weeks = [...new Set(weekly.map((r) => r.week))].sort().slice(-win);
+    const rows = weekly.filter((r) => weeks.includes(r.week) && (!ch || r.channel === ch));
+    const steps = [['visitors', '방문'], ['product_view', '제품 탭 조회'], ['add_to_cart', '장바구니 담기'], ['checkout_start', '결제하기 클릭'], ['pay_select', '결제수단 선택']];
+    let prev = null; const top = d3.sum(rows, (r) => +r.visitors);
+    return steps.map(([step, label]) => {
+      const n = d3.sum(rows, (r) => +r[step]);
+      const o = {step, label, n, from_prev: prev ? Math.round(n / prev * 1000) / 10 : null, from_top: top ? Math.round(n / top * 1000) / 10 : null};
+      prev = n; return o;
+    });
+  }
+});
+
+dash.calc('channels', {
+  title: '채널별 성과 (선택 기간)',
+  description: '채널마다 방문자, 의도 전환율, 광고비, 방문당 비용, 고의도 방문자 1명당 비용.',
+  inputs: ['weekly'],
+  fn: (weekly) => {
+    const win = Number(dash.params().win) || 4;
+    const weeks = [...new Set(weekly.map((r) => r.week))].sort().slice(-win);
+    const names = {instagram: '인스타그램', naver: '네이버', youtube: '유튜브', kakao: '카카오', direct: '직접 유입'};
+    return d3.rollups(weekly.filter((r) => weeks.includes(r.week)), (v) => {
+      const visitors = d3.sum(v, (r) => +r.visitors), pay = d3.sum(v, (r) => +r.pay_select), hi = d3.sum(v, (r) => +r.high_intent), spend = d3.sum(v, (r) => +r.ad_spend);
+      return {visitors, conv: Math.round(pay / visitors * 1000) / 10, high_intent: hi, spend, cpv: spend ? Math.round(spend / visitors) : null, cpi: spend && hi ? Math.round(spend / hi) : null};
+    }, (r) => r.channel).map(([channel, o]) => ({channel, label: names[channel] || channel, ...o})).sort((a, b) => b.visitors - a.visitors);
+  }
+});
+
+dash.calc('pay', {
+  title: '결제수단 비중 (선택 기간)',
+  description: '결제수단 선택 횟수를 수단별로 합산하고 비중을 구합니다.',
+  inputs: ['paymix'],
+  fn: (paymix) => {
+    const p = dash.params(); const ch = p.channel || ''; const win = Number(p.win) || 4;
+    const weeks = [...new Set(paymix.map((r) => r.week))].sort().slice(-win);
+    const names = {card: '신용카드', kakaopay: '카카오페이', naverpay: '네이버페이', transfer: '무통장입금'};
+    const g = d3.rollups(paymix.filter((r) => weeks.includes(r.week) && (!ch || r.channel === ch)), (v) => d3.sum(v, (r) => +r.count), (r) => r.method);
+    const tot = d3.sum(g, (d) => d[1]);
+    return g.map(([method, count]) => ({method, label: names[method] || method, count, share: tot ? Math.round(count / tot * 1000) / 10 : 0})).sort((a, b) => b.count - a.count);
+  }
+});
+</script>
+
+<script>
+{
+  const fmtN = d3.format(','), won = (v) => '₩' + d3.format(',')(v);
+  const show = (m) => m.value == null ? '—' : m.unit === '%' ? m.value.toFixed(1) + '%' : m.unit === '원' ? won(m.value) : fmtN(m.value);
+  const get = (id) => { const k = dash.data('kpi'); return k.status === 'ok' && Array.isArray(k.data) ? k.data.find((r) => r.metric === id) : null; };
+  window.cdKpi = get;
+  const status = (m) => {
+    if (m.target == null || m.value == null) return ['na', '목표 없음'];
+    const ratio = m.lowerIsBetter ? m.target / m.value : m.value / m.target;
+    return ratio >= 1 ? ['ok', '달성'] : ratio >= 0.85 ? ['warn', '근접'] : ['bad', '미달'];
+  };
+  window.cdStatus = status;
+  const chg = (m) => {
+    if (!m || m.change == null) return null;
+    const good = m.lowerIsBetter ? m.change < 0 : m.change > 0;
+    const unit = m.unit === '%' ? '%p' : '%';
+    const txt = (m.change > 0 ? '+' : '') + m.change.toFixed(1) + unit;
+    return {txt, cls: m.change === 0 ? '' : good ? 'up' : 'down'};
+  };
+
+  // 필터: 설정된 값을 컨트롤에 반영하고, 바뀌면 전체를 다시 그림
+  const syncCtrls = () => {
+    const p = dash.params();
+    document.querySelectorAll('#f-channel').forEach((s) => { if (document.activeElement !== s) s.value = p.channel || ''; });
+    document.querySelectorAll('#f-win').forEach((s) => { if (document.activeElement !== s) s.value = String(p.win || 4); });
+  };
+  document.querySelectorAll('#f-channel').forEach((s) => s.addEventListener('change', () => dash.setParams({channel: s.value})));
+  document.querySelectorAll('#f-win').forEach((s) => s.addEventListener('change', () => dash.setParams({win: Number(s.value)})));
+  dash.onData(syncCtrls);
+
+  // 상단 문장
+  dash.draw('t_win', (el) => { el.textContent = String(Number(dash.params().win) || 4); });
+  dash.draw('t_conv', (el) => { const m = get('conv'); el.textContent = m ? show(m) : '—'; });
+  dash.draw('t_vs', (el) => { const m = get('conv'); el.textContent = !m || m.value == null ? '—' : m.value >= m.target ? '를 넘었습니다' : '에 ' + (m.target - m.value).toFixed(1) + '%p 못 미칩니다'; });
+  dash.draw('t_best', (el) => {
+    const c = dash.data('channels');
+    if (c.status !== 'ok' || !c.data.length) { el.textContent = '—'; return; }
+    const b = [...c.data].sort((x, y) => y.conv - x.conv)[0];
+    el.textContent = b.label + ' (' + b.conv.toFixed(1) + '%)';
+  });
+
+  // 타일
+  [['hi', 'high_intent'], ['conv', 'conv'], ['cart', 'cart_rate'], ['aov', 'aov']].forEach(([k, id]) => {
+    dash.draw('v_' + k, (el) => { const m = get(id); el.textContent = m ? show(m) : '—'; });
+    dash.draw('d_' + k, (el) => {
+      const m = get(id); const c = chg(m);
+      if (!c) { el.textContent = '—'; return; }
+      const s = document.createElement('span'); s.className = c.cls; s.textContent = c.txt;
+      el.replaceChildren(s, document.createTextNode(' 이전 ' + (Number(dash.params().win) || 4) + '주 대비'));
+    });
+  });
+  [['o_book', 'booking_rate'], ['o_show', 'show_rate'], ['o_cnt', 'bookings']].forEach(([n, id]) => dash.draw(n, (el) => { const m = get(id); el.textContent = m ? show(m) + (id === 'bookings' ? '건' : '') : '—'; }));
+
+  // 주간 추이 막대
+  dash.draw('trend', (el) => {
+    const d = dash.data('weekly_total');
+    if (d.status === 'error') { el.textContent = '주간 데이터를 불러오지 못했습니다.'; return; }
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    const rows = d.data, win = Number(dash.params().win) || 4, selFrom = rows.length - win;
+    const W = el.clientWidth || 600, H = 260, m = {t: 24, r: 8, b: 28, l: 40};
+    const x = d3.scaleBand().domain(rows.map((r) => r.week)).range([m.l, W - m.r]).padding(0.28);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.high_intent) * 1.15]).nice().range([H - m.b, m.t]);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', '주별 고의도 방문자 막대그래프');
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(d3.format(',')))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'));
+    const fmtW = d3.utcFormat('%m/%d');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((w, i) => W < 420 && i % 2 ? '' : fmtW(new Date(w + 'T00:00:00Z'))))
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+    const tip = d3.select(el).append('div').attr('class', 'cd-tip').style('display', 'none');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.week)).attr('width', x.bandwidth()).attr('y', (r) => y(r.high_intent)).attr('height', (r) => y(0) - y(r.high_intent)).attr('rx', 2)
+      .style('fill', (r, i) => i >= selFrom ? dash.colors[0] : 'var(--cds-chart-muted)')
+      .on('pointermove', (ev, r) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.style('display', null).html('');
+        tip.append('div').text(fmtW(new Date(r.week + 'T00:00:00Z')) + ' 주');
+        tip.append('div').text('고의도 방문자 ' + d3.format(',')(r.high_intent) + '명');
+        tip.append('span').text('방문자 ' + d3.format(',')(r.visitors) + ' · 의도 전환율 ' + r.conv.toFixed(1) + '%');
+        const tw = tip.node().offsetWidth;
+        tip.style('left', Math.min(Math.max(0, px - tw / 2), W - tw) + 'px').style('top', Math.max(0, py - 70) + 'px');
+      })
+      .on('pointerleave', () => tip.style('display', 'none'));
+    const last = rows[rows.length - 1];
+    svg.append('text').attr('x', x(last.week) + x.bandwidth() / 2).attr('y', y(last.high_intent) - 6).attr('text-anchor', 'middle')
+      .style('fill', 'var(--color-fg)').text(d3.format(',')(last.high_intent));
+  });
+
+  // 퍼널
+  dash.draw('funnel', (el) => {
+    const d = dash.data('funnel');
+    if (d.status === 'error') { el.textContent = '퍼널을 계산하지 못했습니다.'; return; }
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    const top = d.data[0].n || 1;
+    el.replaceChildren(...d.data.map((s, i) => {
+      const st = document.createElement('div'); st.className = 'st';
+      const a = document.createElement('span'); a.textContent = s.label;
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = d3.format(',')(s.n) + '명';
+      n.dataset.source = 'funnel'; n.dataset.where = 'step=' + s.step; n.dataset.field = 'n';
+      const bar = document.createElement('div'); bar.className = 'bar';
+      const fill = document.createElement('i'); fill.style.width = Math.max(1.5, s.n / top * 100) + '%';
+      fill.style.background = i === d.data.length - 1 ? dash.colors[0] : 'var(--cds-chart-muted)';
+      bar.append(fill);
+      const r = document.createElement('span'); r.className = 'r';
+      r.textContent = s.from_prev == null ? '전체 방문 기준' : '앞 단계의 ' + s.from_prev.toFixed(1) + '% · 방문 대비 ' + s.from_top.toFixed(1) + '%';
+      st.append(a, n, bar, r); return st;
+    }));
+  });
+
+  // 채널 표
+  dash.draw('chtable', (tb) => {
+    const d = dash.data('channels');
+    if (d.status === 'error') { tb.replaceChildren(); const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.textContent = '채널 데이터를 불러오지 못했습니다.'; return; }
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const sel = dash.params().channel || '';
+    tb.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.channel; tr.style.cursor = 'pointer';
+      if (r.channel === sel) tr.className = 'sel';
+      const cells = [r.label, d3.format(',')(r.visitors), r.conv.toFixed(1) + '%', d3.format(',')(r.high_intent), r.spend ? won(r.spend) : '—', r.cpv ? won(r.cpv) : '—', r.cpi ? won(r.cpi) : '—'];
+      cells.forEach((c) => { const td = document.createElement('td'); td.textContent = c; tr.append(td); });
+      tr.addEventListener('click', () => dash.setParams({channel: r.channel === sel ? '' : r.channel}));
+      return tr;
+    }));
+  });
+
+  // 점검표
+  dash.draw('score', (tb) => {
+    const d = dash.data('kpi');
+    if (d.status === 'error') { tb.replaceChildren(); const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.textContent = '지표를 계산하지 못했습니다.'; return; }
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    tb.replaceChildren(...d.data.filter((m) => m.target != null).map((m) => {
+      const tr = document.createElement('tr'); tr.dataset.key = m.metric;
+      const c = chg(m); const [cls, word] = status(m);
+      const tgt = m.unit === '%' ? (m.lowerIsBetter ? m.target + '% 미만' : m.target + '%') : m.unit === '원' ? won(m.target) : fmtN(m.target);
+      [m.label, show(m), tgt, c ? c.txt : '—'].forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.append(td); });
+      const td = document.createElement('td'); const pill = document.createElement('span'); pill.className = 'cd-pill ' + cls; pill.textContent = word; td.append(pill); tr.append(td);
+      return tr;
+    }));
+  });
+
+  // 결제수단
+  dash.draw('pay', (el) => {
+    const d = dash.data('pay');
+    if (d.status === 'error') { el.textContent = '결제수단 데이터를 불러오지 못했습니다.'; return; }
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    const max = d3.max(d.data, (r) => r.share) || 1;
+    el.replaceChildren(...d.data.map((r, i) => {
+      const row = document.createElement('div'); row.className = 'pm';
+      const a = document.createElement('span'); a.textContent = r.label;
+      const bar = document.createElement('div'); bar.className = 'bar';
+      const f = document.createElement('i'); f.style.width = (r.share / max * 100) + '%'; f.style.background = i === 0 ? dash.colors[0] : 'var(--cds-chart-muted)';
+      bar.append(f);
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = r.share.toFixed(1) + '%';
+      n.dataset.source = 'pay'; n.dataset.where = 'method=' + r.method; n.dataset.field = 'share';
+      row.append(a, bar, n); return row;
+    }));
+  });
+}
+</script>
+<p class="cd-foot">샘플 데이터로 만든 대시보드입니다. 실제 방문·주문 기록이 아닙니다. · CELLESTIAL 내부용</p>
+</div>
+</body>
+</html>
